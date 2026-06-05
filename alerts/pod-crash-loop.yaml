@@ -1,0 +1,25 @@
+name: "[GKE] Pod CrashLoopBackOff"
+type: metric alert
+query: |
+sum(last_5m):
+sum:kubernetes_state.container.restarts{env:prod}
+by {pod_name}.diff() > 5
+
+message: |
+## Pod Restart Loop Detected
+
+Pod {{pod_name.name}} has restarted more than 5 times.
+
+### Debug Steps
+kubectl describe pod {{pod_name.name}}
+kubectl logs {{pod_name.name}} --previous
+
+@slack-platform-alerts @pagerduty-prod-oncall
+
+thresholds:
+critical: 5
+warning: 3
+
+tags:
+- "env:prod"
+- "managed-by:stellaksh-digital"
