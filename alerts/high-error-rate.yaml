@@ -1,0 +1,40 @@
+# Datadog Monitor — High Error Rate Alert
+# Deploy via Terraform or Datadog API
+
+name: "[GKE] High HTTP Error Rate"
+type: metric alert
+query: |
+sum(last_5m):
+sum:trace.http.request.errors{env:prod}
+/ sum:trace.http.request.hits{env:prod}
+* 100 > 5
+
+message: |
+## High Error Rate Detected
+
+Error rate has exceeded 5% in the last 5 minutes.
+
+**Service**: {{service.name}}
+**Environment**: {{env.name}}
+**Current Rate**: {{value}}%
+
+### Immediate Actions
+1. Check recent deployments: `kubectl rollout history deployment/`
+2. Review logs: `kubectl logs -l app={{service.name}} --tail=100`
+3. Check APM traces in Datadog
+
+@pagerduty-prod-oncall
+
+thresholds:
+critical: 5
+warning: 2
+recovery: 1
+
+notify_no_data: true
+no_data_timeframe: 10
+evaluation_delay: 60
+
+tags:
+- "env:prod"
+- "team:platform"
+- "managed-by:stellaksh-digital"
