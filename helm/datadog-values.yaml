@@ -1,0 +1,43 @@
+datadog:
+apiKeyExistingSecret: datadog-api-key
+appKeyExistingSecret: datadog-app-key
+
+clusterName: prod-gke
+
+logs:
+enabled: true
+containerCollectAll: true
+
+apm:
+portEnabled: true
+enabled: true
+
+processAgent:
+enabled: true
+processCollection: true
+
+systemProbe:
+enabled: true
+
+networkMonitoring:
+enabled: true
+
+kubelet:
+tlsVerify: false
+
+tags:
+- "env:prod"
+- "managed-by:stellaksh-digital"
+- "cloud:gcp"
+
+agents:
+tolerations:
+- operator: Exists
+
+clusterAgent:
+enabled: true
+replicas: 2
+
+admissionController:
+enabled: true
+mutateUnlabelled: false
